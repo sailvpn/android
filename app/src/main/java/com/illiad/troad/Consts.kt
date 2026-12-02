@@ -10,7 +10,7 @@ object Consts {
     const val DNS1001 = "1.0.0.1"
     const val DNS8888 = "8.8.8.8"
     const val DNS9999 = "9.9.9.9"
-    const val MTU = 1300 // Android VpnService.Builder.establish() will crash on a too high number
+    const val MTU = 900 // Android VpnService.Builder.establish() will crash on a too high number
 
     const val ACTION_CONNECT = "qmt7e"
     const val ACTION_DISCONNECT = "dtpov"
