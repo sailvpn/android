@@ -7,6 +7,10 @@ import java.security.SecureRandom
 
 object Secret {
 
+    private val ALPHANUMERIC_BYTES =
+        "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".encodeToByteArray()
+    private val ALPHANUMERIC_SIZE = ALPHANUMERIC_BYTES.size
+
     // 1. Force the JVM/Android engine to use OS-level entropy pool
     private val secureRandom = SecureRandom().apply {
         // Explictly force a seed draw operation to guarantee the PRNG engine is active
@@ -40,16 +44,17 @@ object Secret {
     }
 
     /**
-     * Generates a completely unpredictable byte length and fills it with true
-     * high-entropy random binary noise to blind traffic analysis attacks.
+     * Generates a random length between MIN and MAX (inclusive) and returns a
+     * ByteArray filled with cryptographically random ASCII alphanumeric bytes.
      */
     fun offset(): ByteArray {
-        val range = MAX - MIN
-        // Safe check if configuration constraints are invalid
-        val offsetLen = secureRandom.nextInt(range) + MIN
+        require(MAX > MIN && MIN > 0) { "Invalid offset bounds: MIN=$MIN, MAX=$MAX" }
+        val offsetLen = secureRandom.nextInt(MAX - MIN) + MIN
 
         val padding = ByteArray(offsetLen)
-        secureRandom.nextBytes(padding) // Mutates array with true random data
+        for (i in 0 until offsetLen) {
+            padding[i] = ALPHANUMERIC_BYTES[secureRandom.nextInt(ALPHANUMERIC_SIZE)]
+        }
         return padding
     }
 
